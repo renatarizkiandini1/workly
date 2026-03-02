@@ -23,6 +23,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'jabatan',
+        'alamat',
+        'telepon',
+        'departemen',
     ];
 
     protected $hidden = [
@@ -42,6 +46,10 @@ class User extends Authenticatable
 
     public function tugas() {
         return $this->hasMany(Tugas::class, 'mentor_id', 'user_id');
+    }
+
+    public function tugasKaryawan() {
+        return $this->hasMany(Tugas::class, 'karyawan_id', 'user_id');
     }
 
     public function aktivitas() {

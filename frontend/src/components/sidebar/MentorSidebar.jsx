@@ -1,20 +1,29 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   ClipboardList,
   Users,
+  UserPlus,
   User,
   LogOut,
   ChevronRight,
 } from "lucide-react";
+import { authService } from "../../api/services";
 
 const MentorSidebar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await authService.logout();
+    navigate('/login');
+  };
   const menuItems = [
     { name: "Dashboard", path: "/dashboardmentor", icon: LayoutDashboard },
     { name: "Beri Tugas", path: "/tugas", icon: ClipboardList },
     { name: "Tugas Karyawan", path: "/tugaskaryawan", icon: ClipboardList },
     { name: "Data Karyawan", path: "/tim", icon: Users },
+    { name: "Tambah Karyawan", path: "/tambah-karyawan", icon: UserPlus },
     { name: "Profil Saya", path: "/profil", icon: User },
   ];
 
@@ -64,7 +73,10 @@ const MentorSidebar = () => {
 
       {/* Bottom Section */}
       <div className="mt-auto pt-6 border-t border-white/20">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white hover:bg-red-500/30 transition">
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white hover:bg-red-500/30 transition"
+        >
           <LogOut size={18} />
           <span className="text-sm">Sign Out</span>
         </button>

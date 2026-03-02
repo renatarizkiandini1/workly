@@ -7,6 +7,7 @@ import DashboardMentor from "./pages/mentor/DashboardMentor";
 import TugasKaryawan from "./pages/mentor/TugasKaryawan";
 import Tugas from "./pages/mentor/Tugas";
 import Tim from "./pages/mentor/Tim";
+import TambahKaryawan from "./pages/mentor/TambahKaryawan";
 import Profil from "./pages/mentor/Profil";
 import Dashboard from "./pages/karyawan/Dashboard";
 import TugasSaya from "./pages/karyawan/TugasSaya";
@@ -26,6 +27,7 @@ function App() {
         <Route path="/tugaskaryawan" element={<TugasKaryawan />} />
         <Route path="/tugas" element={<Tugas />} />
         <Route path="/tim" element={<Tim />} />
+        <Route path="/tambah-karyawan" element={<TambahKaryawan />} />
         <Route path="/profil" element={<Profil />} />
         <Route path="/dashboardkaryawan" element={<Dashboard />} />
         <Route path="/tugassaya" element={<TugasSaya />} />

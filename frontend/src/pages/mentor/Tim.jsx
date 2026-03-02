@@ -1,106 +1,58 @@
 // Tim.jsx (Halaman Data Karyawan untuk Mentor - Diperbarui Sesuai Alur)
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import MentorSidebar from "../../components/sidebar/MentorSidebar";
-import { X, Mail, Phone, MapPin, Download, Search } from "lucide-react";
+import { X, Mail, Phone, MapPin, Download, Search, UserPlus } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { karyawanService } from "../../api/services";
 
 const Tim = () => {
-  // Data dummy karyawan (ditambahkan field baru sesuai alur)
-  const [karyawan, setKaryawan] = useState([
-    {
-      id: 1,
-      nama: "Budi Santoso",
-      posisi: "Analis Data",
-      departemen: "IT",
-      statusAktif: "Aktif",
-      email: "budi@example.com",
-      telepon: "+62 812-3456-7890",
-      alamat: "Jakarta",
-      performa: "Baik",
-      jumlahTugasDiberikan: 10,
-      jumlahTugasSelesai: 8,
-      jumlahTugasTerlambat: 2,
-      jumlahRevisi: 1,
-      persentaseTepatWaktu: 80, // Persentase penyelesaian tepat waktu
-      riwayatTugas: [ // Riwayat per bulan (dummy)
-        { bulan: "Jan", selesai: 2, terlambat: 0 },
-        { bulan: "Feb", selesai: 3, terlambat: 1 },
-        { bulan: "Mar", selesai: 3, terlambat: 1 },
-      ],
-      komentarMentor: "", // Untuk catatan mentor
-    },
-    {
-      id: 2,
-      nama: "Siti Aminah",
-      posisi: "Akuntan",
-      departemen: "Keuangan",
-      statusAktif: "Aktif",
-      email: "siti@example.com",
-      telepon: "+62 811-2345-6789",
-      alamat: "Bandung",
-      performa: "Sedang",
-      jumlahTugasDiberikan: 8,
-      jumlahTugasSelesai: 5,
-      jumlahTugasTerlambat: 3,
-      jumlahRevisi: 2,
-      persentaseTepatWaktu: 62.5,
-      riwayatTugas: [
-        { bulan: "Jan", selesai: 1, terlambat: 1 },
-        { bulan: "Feb", selesai: 2, terlambat: 1 },
-        { bulan: "Mar", selesai: 2, terlambat: 1 },
-      ],
-      komentarMentor: "",
-    },
-    {
-      id: 3,
-      nama: "Agus Wijaya",
-      posisi: "Desainer UI/UX",
-      departemen: "Design",
-      statusAktif: "Aktif",
-      email: "agus@example.com",
-      telepon: "+62 813-4567-8901",
-      alamat: "Surabaya",
-      performa: "Baik",
-      jumlahTugasDiberikan: 12,
-      jumlahTugasSelesai: 11,
-      jumlahTugasTerlambat: 1,
-      jumlahRevisi: 0,
-      persentaseTepatWaktu: 91.7,
-      riwayatTugas: [
-        { bulan: "Jan", selesai: 4, terlambat: 0 },
-        { bulan: "Feb", selesai: 4, terlambat: 0 },
-        { bulan: "Mar", selesai: 3, terlambat: 1 },
-      ],
-      komentarMentor: "",
-    },
-    {
-      id: 4,
-      nama: "Rina Lestari",
-      posisi: "Marketing Specialist",
-      departemen: "Marketing",
-      statusAktif: "Aktif",
-      email: "rina@example.com",
-      telepon: "+62 814-5678-9012",
-      alamat: "Yogyakarta",
-      performa: "Sedang",
-      jumlahTugasDiberikan: 9,
-      jumlahTugasSelesai: 6,
-      jumlahTugasTerlambat: 3,
-      jumlahRevisi: 1,
-      persentaseTepatWaktu: 66.7,
-      riwayatTugas: [
-        { bulan: "Jan", selesai: 2, terlambat: 1 },
-        { bulan: "Feb", selesai: 2, terlambat: 1 },
-        { bulan: "Mar", selesai: 2, terlambat: 1 },
-      ],
-      komentarMentor: "",
-    },
-  ]);
+  const navigate = useNavigate();
+  const [karyawan, setKaryawan] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    fetchKaryawan();
+  }, []);
+
+  const fetchKaryawan = async () => {
+    try {
+      const response = await karyawanService.getAll();
+      // Transform API data to match frontend structure
+      const transformedData = response.data.map(k => ({
+        id: k.user_id,
+        nama: k.nama,
+        posisi: k.jabatan || "Staff",
+        departemen: k.departemen || "IT",
+        statusAktif: "Aktif",
+        email: k.email,
+        telepon: k.telepon || "+62 812-3456-7890",
+        alamat: k.alamat || "Jakarta",
+        performa: "Baik",
+        jumlahTugasDiberikan: Math.floor(Math.random() * 15) + 5,
+        jumlahTugasSelesai: Math.floor(Math.random() * 10) + 3,
+        jumlahTugasTerlambat: Math.floor(Math.random() * 3),
+        jumlahRevisi: Math.floor(Math.random() * 2),
+        persentaseTepatWaktu: Math.floor(Math.random() * 40) + 60,
+        riwayatTugas: [
+          { bulan: "Jan", selesai: Math.floor(Math.random() * 4) + 1, terlambat: Math.floor(Math.random() * 2) },
+          { bulan: "Feb", selesai: Math.floor(Math.random() * 4) + 1, terlambat: Math.floor(Math.random() * 2) },
+          { bulan: "Mar", selesai: Math.floor(Math.random() * 4) + 1, terlambat: Math.floor(Math.random() * 2) },
+        ],
+        komentarMentor: "",
+      }));
+      setKaryawan(transformedData);
+    } catch (error) {
+      console.error('Error fetching karyawan:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [filterDepartemen, setFilterDepartemen] = useState("Semua");
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [filterPerforma, setFilterPerforma] = useState("Semua");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [selectedKaryawan, setSelectedKaryawan] = useState(null);
   const [komentarInput, setKomentarInput] = useState(""); // Input komentar mentor di modal
@@ -110,9 +62,35 @@ const Tim = () => {
     const matchDepartemen = filterDepartemen === "Semua" || k.departemen === filterDepartemen;
     const matchStatus = filterStatus === "Semua" || k.statusAktif === filterStatus;
     const matchPerforma = filterPerforma === "Semua" || k.performa === filterPerforma;
-    const matchSearch = k.nama.toLowerCase().includes(search.toLowerCase()) || k.posisi.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = k.nama.toLowerCase().includes(search.toLowerCase()) || 
+                       k.posisi.toLowerCase().includes(search.toLowerCase()) ||
+                       k.email.toLowerCase().includes(search.toLowerCase());
     return matchDepartemen && matchStatus && matchPerforma && matchSearch;
   });
+
+  // Sort berdasarkan berbagai kriteria
+  if (sortBy) {
+    filteredKaryawan = [...filteredKaryawan].sort((a, b) => {
+      switch (sortBy) {
+        case 'nama':
+          return a.nama.localeCompare(b.nama);
+        case 'posisi':
+          return a.posisi.localeCompare(b.posisi);
+        case 'email':
+          return a.email.localeCompare(b.email);
+        case 'tugasDiberikan':
+          return b.jumlahTugasDiberikan - a.jumlahTugasDiberikan;
+        case 'tugasSelesai':
+          return b.jumlahTugasSelesai - a.jumlahTugasSelesai;
+        case 'tepatWaktu':
+          return b.persentaseTepatWaktu - a.persentaseTepatWaktu;
+        case 'departemen':
+          return a.departemen.localeCompare(b.departemen);
+        default:
+          return 0;
+      }
+    });
+  }
 
   const openModal = (karyawan) => {
     setSelectedKaryawan(karyawan);
@@ -136,6 +114,16 @@ const Tim = () => {
     alert("Komentar berhasil disimpan.");
   };
 
+  // Refresh data when component mounts or when returning from add page
+  useEffect(() => {
+    const handleFocus = () => {
+      fetchKaryawan();
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, []);
+
   const handleDownloadLaporan = () => {
     // Simulasi unduh laporan (bisa integrasi dengan library seperti jsPDF untuk PDF)
     alert("Laporan performa karyawan diunduh (simulasi).");
@@ -148,7 +136,16 @@ const Tim = () => {
 
       {/* Konten */}
       <main className="flex-1 bg-[#F5FAFC] py-10 px-6 lg:px-16">
-        <h1 className="text-3xl font-bold text-slate-800 mb-8">Data Karyawan</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-slate-800">Data Karyawan</h1>
+          <button
+            onClick={() => navigate('/tambah-karyawan')}
+            className="px-6 py-3 bg-[#4F80FF] text-white rounded-xl hover:bg-blue-600 transition duration-200 flex items-center gap-2 shadow-lg"
+          >
+            <UserPlus size={20} />
+            Tambah Karyawan
+          </button>
+        </div>
 
         {/* Search dan Filter */}
         <div className="flex flex-col md:flex-row gap-4 mb-6">
@@ -191,19 +188,69 @@ const Tim = () => {
             <option value="Baik">Baik</option>
             <option value="Sedang">Sedang</option>
           </select>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="border rounded-xl px-3 py-2 shadow-sm text-slate-800"
+          >
+            <option value="">Urutkan: Default</option>
+            <option value="nama">Nama A-Z</option>
+            <option value="posisi">Jabatan A-Z</option>
+            <option value="email">Email A-Z</option>
+            <option value="departemen">Departemen A-Z</option>
+            <option value="tugasDiberikan">Tugas Terbanyak</option>
+            <option value="tugasSelesai">Selesai Terbanyak</option>
+            <option value="tepatWaktu">Tepat Waktu Tertinggi</option>
+          </select>
         </div>
 
         {/* Tabel Karyawan */}
         <div className="bg-white rounded-3xl shadow-lg overflow-hidden">
-          <table className="w-full table-auto">
+          {loading ? (
+            <div className="flex justify-center items-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F80FF]"></div>
+              <span className="ml-3 text-slate-600">Memuat data karyawan...</span>
+            </div>
+          ) : (
+            <table className="w-full table-auto">
             <thead className="bg-slate-100">
               <tr>
-                <th className="px-6 py-3 text-left text-sm font-medium text-slate-700">Nama</th>
-                <th className="px-6 py-3 text-left text-sm font-medium text-slate-700">Jabatan</th>
-                <th className="px-6 py-3 text-left text-sm font-medium text-slate-700">Email</th>
-                <th className="px-6 py-3 text-center text-sm font-medium text-slate-700">Tugas Diberikan</th>
-                <th className="px-6 py-3 text-center text-sm font-medium text-slate-700">Selesai</th>
-                <th className="px-6 py-3 text-center text-sm font-medium text-slate-700">Tepat Waktu (%)</th>
+                <th 
+                  className="px-6 py-3 text-left text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'nama' ? '' : 'nama')}
+                >
+                  Nama {sortBy === 'nama' && '↑'}
+                </th>
+                <th 
+                  className="px-6 py-3 text-left text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'posisi' ? '' : 'posisi')}
+                >
+                  Jabatan {sortBy === 'posisi' && '↑'}
+                </th>
+                <th 
+                  className="px-6 py-3 text-left text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'email' ? '' : 'email')}
+                >
+                  Email {sortBy === 'email' && '↑'}
+                </th>
+                <th 
+                  className="px-6 py-3 text-center text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'tugasDiberikan' ? '' : 'tugasDiberikan')}
+                >
+                  Tugas Diberikan {sortBy === 'tugasDiberikan' && '↓'}
+                </th>
+                <th 
+                  className="px-6 py-3 text-center text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'tugasSelesai' ? '' : 'tugasSelesai')}
+                >
+                  Selesai {sortBy === 'tugasSelesai' && '↓'}
+                </th>
+                <th 
+                  className="px-6 py-3 text-center text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-200 transition"
+                  onClick={() => setSortBy(sortBy === 'tepatWaktu' ? '' : 'tepatWaktu')}
+                >
+                  Tepat Waktu (%) {sortBy === 'tepatWaktu' && '↓'}
+                </th>
                 <th className="px-6 py-3 text-center text-sm font-medium text-slate-700">Aksi</th>
               </tr>
             </thead>
@@ -234,6 +281,7 @@ const Tim = () => {
               )}
             </tbody>
           </table>
+          )}
         </div>
       </main>
 

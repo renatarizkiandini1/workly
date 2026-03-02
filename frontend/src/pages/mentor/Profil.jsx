@@ -1,21 +1,37 @@
 // Profil.jsx (Halaman Profil Saya untuk Mentor)
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import MentorSidebar from "../../components/sidebar/MentorSidebar";
 import { X, User, Mail, Phone, MapPin, Edit } from "lucide-react";
+import { profileService } from "../../api/services";
 
 const Profil = () => {
-  // Data dummy profil mentor (bisa diganti dengan data dari API Laravel)
   const [profil, setProfil] = useState({
-    nama: "Mentor Utama",
-    email: "mentor@example.com",
-    telepon: "+62 815-6789-0123",
-    alamat: "Jakarta Pusat",
-    posisi: "Senior Mentor",
-    bio: "Mentor berpengalaman dalam pengelolaan tim dan tugas karyawan.",
+    nama: "",
+    email: "",
+    telepon: "",
+    alamat: "",
+    jabatan: "",
+    departemen: "",
   });
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [editProfil, setEditProfil] = useState({ ...profil });
 
-  const [showModal, setShowModal] = useState(false); // State untuk modal edit
-  const [editProfil, setEditProfil] = useState({ ...profil }); // State untuk form edit
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      const response = await profileService.get();
+      setProfil(response.data);
+      setEditProfil(response.data);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const openModal = () => {
     setEditProfil({ ...profil });
@@ -31,11 +47,15 @@ const Profil = () => {
     setEditProfil({ ...editProfil, [name]: value });
   };
 
-  const handleSave = () => {
-    // Simulasi update profil (di sini Anda bisa menambahkan logika API ke Laravel)
-    setProfil({ ...editProfil });
-    closeModal();
-    alert("Profil berhasil diperbarui!");
+  const handleSave = async () => {
+    try {
+      const response = await profileService.update(editProfil);
+      setProfil(response.data);
+      closeModal();
+      alert("Profil berhasil diperbarui!");
+    } catch (error) {
+      alert(error.response?.data?.message || "Gagal memperbarui profil");
+    }
   };
 
   return (
@@ -47,7 +67,13 @@ const Profil = () => {
       <main className="flex-1 bg-[#F5FAFC] py-10 px-6 lg:px-16">
         <h1 className="text-3xl font-bold text-slate-800 mb-8">Profil Saya</h1>
 
-        <div className="bg-white rounded-3xl p-10 shadow-lg mx-auto w-full max-w-4xl">
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F80FF]"></div>
+            <span className="ml-3 text-slate-600">Memuat profil...</span>
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl p-10 shadow-lg mx-auto w-full max-w-4xl">
           {/* Header Profil */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
@@ -56,7 +82,7 @@ const Profil = () => {
               </div>
               <div>
                 <h2 className="text-2xl font-semibold text-slate-800">{profil.nama}</h2>
-                <p className="text-slate-600">{profil.posisi}</p>
+                <p className="text-slate-600">{profil.jabatan} - {profil.departemen}</p>
               </div>
             </div>
             <button
@@ -92,11 +118,12 @@ const Profil = () => {
               </div>
             </div>
             <div>
-              <p className="text-sm text-slate-500 mb-1">Bio</p>
-              <p className="text-slate-800">{profil.bio}</p>
+              <p className="text-sm text-slate-500 mb-1">Departemen</p>
+              <p className="text-slate-800">{profil.departemen}</p>
             </div>
           </div>
         </div>
+        )}
       </main>
 
       {/* Modal Edit Profil */}
@@ -151,24 +178,24 @@ const Profil = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Posisi</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Jabatan</label>
                 <input
                   type="text"
-                  name="posisi"
-                  value={editProfil.posisi}
+                  name="jabatan"
+                  value={editProfil.jabatan}
                   onChange={handleInputChange}
                   className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Bio</label>
-                <textarea
-                  name="bio"
-                  value={editProfil.bio}
+                <label className="block text-sm font-medium text-slate-700 mb-1">Departemen</label>
+                <input
+                  type="text"
+                  name="departemen"
+                  value={editProfil.departemen}
                   onChange={handleInputChange}
-                  className="w-full border rounded-xl p-3 text-slate-800 shadow-sm"
-                  rows={3}
-                ></textarea>
+                  className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800"
+                />
               </div>
             </div>
             <div className="mt-6 flex justify-end space-x-4">

@@ -1,55 +1,68 @@
 // ProfileSaya.jsx (Halaman Profil Saya Karyawan)
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import KaryawanSidebar from "../../components/sidebar/KaryawanSidebar";
 import { X, User, Mail, Phone, MapPin, Edit, Lock } from "lucide-react";
+import { profileService } from "../../api/services";
 
 const ProfileSaya = () => {
-  // Data dummy profil karyawan
   const [profil, setProfil] = useState({
-    nama: "Budi Santoso",
-    jabatan: "Analis Data",
-    departemen: "IT",
-    idKaryawan: "EMP001",
-    email: "budi@example.com",
-    telepon: "+62 812-3456-7890",
-    alamat: "Jakarta",
-    password: "", // Tidak ditampilkan, hanya untuk ubah
+    nama: "",
+    jabatan: "",
+    departemen: "",
+    user_id: "",
+    email: "",
+    telepon: "",
+    alamat: "",
   });
-
+  const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
   const [editProfil, setEditProfil] = useState({ ...profil });
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordData, setPasswordData] = useState({
-    oldPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    old_password: "",
+    new_password: "",
+    new_password_confirmation: "",
   });
 
-  // Data dummy aktivitas terakhir (tugas terbaru)
-  const aktivitasTerakhir = [
-    { id: 1, judul: "Analisis Data Penjualan", status: "Sedang Dikerjakan", progres: 70 },
-    { id: 2, judul: "Laporan Keuangan", status: "Selesai", progres: 100 },
-  ];
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      const response = await profileService.get();
+      setProfil(response.data);
+      setEditProfil(response.data);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setEditProfil({ ...editProfil, [name]: value });
   };
 
-  const handleSave = () => {
-    // Validasi sederhana
+  const handleSave = async () => {
     if (!editProfil.email.includes("@")) {
       alert("Email tidak valid!");
       return;
     }
-    if (editProfil.telepon.length < 10) {
+    if (editProfil.telepon && editProfil.telepon.length < 10) {
       alert("Nomor telepon terlalu pendek!");
       return;
     }
-    // Simulasi simpan (update state)
-    setProfil({ ...editProfil });
-    setEditMode(false);
-    alert("Profil berhasil diperbarui!");
+    
+    try {
+      const response = await profileService.update(editProfil);
+      setProfil(response.data);
+      setEditMode(false);
+      alert("Profil berhasil diperbarui!");
+    } catch (error) {
+      alert(error.response?.data?.message || "Gagal memperbarui profil");
+    }
   };
 
   const handleCancel = () => {
@@ -62,20 +75,24 @@ const ProfileSaya = () => {
     setPasswordData({ ...passwordData, [name]: value });
   };
 
-  const handleSavePassword = () => {
-    // Validasi password
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
+  const handleSavePassword = async () => {
+    if (passwordData.new_password !== passwordData.new_password_confirmation) {
       alert("Konfirmasi password tidak cocok!");
       return;
     }
-    if (passwordData.newPassword.length < 6) {
-      alert("Password minimal 6 karakter!");
+    if (passwordData.new_password.length < 5) {
+      alert("Password minimal 5 karakter!");
       return;
     }
-    // Simulasi ubah password (di sini Anda bisa menambahkan logika API ke Laravel)
-    alert("Password berhasil diubah!");
-    setShowPasswordModal(false);
-    setPasswordData({ oldPassword: "", newPassword: "", confirmPassword: "" });
+    
+    try {
+      await profileService.updatePassword(passwordData);
+      alert("Password berhasil diubah!");
+      setShowPasswordModal(false);
+      setPasswordData({ old_password: "", new_password: "", new_password_confirmation: "" });
+    } catch (error) {
+      alert(error.response?.data?.message || "Gagal mengubah password");
+    }
   };
 
   return (
@@ -87,7 +104,13 @@ const ProfileSaya = () => {
       <main className="flex-1 bg-[#F5FAFC] py-10 px-6 lg:px-16">
         <h1 className="text-3xl font-bold text-slate-800 mb-8">Profil Saya</h1>
 
-        <div className="bg-white rounded-3xl p-10 shadow-lg mx-auto w-full max-w-4xl">
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F80FF]"></div>
+            <span className="ml-3 text-slate-600">Memuat profil...</span>
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl p-10 shadow-lg mx-auto w-full max-w-4xl">
           {/* Header Profil */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
@@ -97,7 +120,7 @@ const ProfileSaya = () => {
               <div>
                 <h2 className="text-2xl font-semibold text-slate-800">{profil.nama}</h2>
                 <p className="text-slate-600">{profil.jabatan} - {profil.departemen}</p>
-                <p className="text-sm text-slate-500">ID Karyawan: {profil.idKaryawan}</p>
+                <p className="text-sm text-slate-500">ID Karyawan: {profil.user_id}</p>
               </div>
             </div>
             {!editMode && (
@@ -151,11 +174,10 @@ const ProfileSaya = () => {
                 <label className="block text-sm font-medium text-slate-700 mb-1">ID Karyawan</label>
                 <input
                   type="text"
-                  name="idKaryawan"
-                  value={editMode ? editProfil.idKaryawan : profil.idKaryawan}
-                  onChange={handleInputChange}
-                  disabled={!editMode}
-                  className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800 disabled:bg-gray-100"
+                  name="user_id"
+                  value={editMode ? editProfil.user_id : profil.user_id}
+                  disabled={true}
+                  className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800 bg-gray-100"
                 />
               </div>
             </div>
@@ -233,21 +255,13 @@ const ProfileSaya = () => {
             </div>
           )}
 
-          {/* Ringkasan Aktivitas Terakhir */}
+          {/* Ringkasan Aktivitas Terakhir - Akan diimplementasi nanti */}
           <div className="mt-8 border-t pt-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-4">Aktivitas Terakhir</h3>
-            <div className="space-y-2">
-              {aktivitasTerakhir.map((aktivitas) => (
-                <div key={aktivitas.id} className="flex justify-between items-center bg-gray-50 p-4 rounded-xl">
-                  <div>
-                    <p className="font-medium text-slate-800">{aktivitas.judul}</p>
-                    <p className="text-sm text-slate-600">Status: {aktivitas.status} | Progres: {aktivitas.progres}%</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="text-slate-600">Fitur aktivitas akan segera tersedia</p>
           </div>
         </div>
+        )}
       </main>
 
       {/* Modal Ubah Password */}
@@ -265,8 +279,8 @@ const ProfileSaya = () => {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Password Lama</label>
                 <input
                   type="password"
-                  name="oldPassword"
-                  value={passwordData.oldPassword}
+                  name="old_password"
+                  value={passwordData.old_password}
                   onChange={handlePasswordChange}
                   className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800"
                 />
@@ -275,8 +289,8 @@ const ProfileSaya = () => {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Password Baru</label>
                 <input
                   type="password"
-                  name="newPassword"
-                  value={passwordData.newPassword}
+                  name="new_password"
+                  value={passwordData.new_password}
                   onChange={handlePasswordChange}
                   className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800"
                 />
@@ -285,8 +299,8 @@ const ProfileSaya = () => {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Password Baru</label>
                 <input
                   type="password"
-                  name="confirmPassword"
-                  value={passwordData.confirmPassword}
+                  name="new_password_confirmation"
+                  value={passwordData.new_password_confirmation}
                   onChange={handlePasswordChange}
                   className="w-full border rounded-xl px-3 py-2 shadow-sm text-slate-800"
                 />

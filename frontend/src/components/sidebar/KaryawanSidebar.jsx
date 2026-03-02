@@ -1,6 +1,6 @@
 // KaryawanSidebar.jsx (Sidebar untuk Karyawan)
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -9,8 +9,15 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
+import { authService } from "../../api/services";
 
 const KaryawanSidebar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await authService.logout();
+    navigate('/login');
+  };
   const menuItems = [
     { name: "Dashboard", path: "/dashboardkaryawan", icon: LayoutDashboard },
     { name: "Tugas", path: "/tugassaya", icon: ClipboardList },
@@ -64,7 +71,10 @@ const KaryawanSidebar = () => {
 
       {/* Bottom Section */}
       <div className="mt-auto pt-6 border-t border-white/20">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white hover:bg-red-500/30 transition">
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white hover:bg-red-500/30 transition"
+        >
           <LogOut size={18} />
           <span className="text-sm">Sign Out</span>
         </button>

@@ -1,82 +1,45 @@
 // Tugas.jsx (Halaman Tugas Karyawan)
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import KaryawanSidebar from "../../components/sidebar/KaryawanSidebar";
 import { X, Send, Upload } from "lucide-react";
+import { tugasService } from "../../api/services";
 
 const Tugas = () => {
-  // Data dummy tugas (ditambahkan prioritas, status dikirim)
-  const [tugas, setTugas] = useState([
-    {
-      id: 1,
-      judul: "Analisis Data Penjualan",
-      deskripsi: "Analisis data penjualan bulan ini.",
-      instruksi: ["Kumpulkan data dari database", "Buat grafik analisis", "Tulis laporan"],
-      prioritas: "Tinggi",
-      deadline: "2023-10-15T10:00",
-      status: "Sedang Dikerjakan", // Status: "Sedang Dikerjakan", "Selesai", "Terlambat", "Dikirim"
-      progres: 70,
-      lampiran: null,
-      catatan: "",
-    },
-    {
-      id: 2,
-      judul: "Laporan Keuangan",
-      deskripsi: "Buat laporan keuangan Q3.",
-      instruksi: ["Hitung total pendapatan", "Analisis pengeluaran", "Susun laporan"],
-      prioritas: "Normal",
-      deadline: "2023-10-20T15:00",
-      status: "Selesai",
-      progres: 100,
-      lampiran: "laporan.pdf",
-      catatan: "Sudah dikirim.",
-    },
-    {
-      id: 3,
-      judul: "Desain UI Mockup",
-      deskripsi: "Buat mockup untuk aplikasi baru.",
-      instruksi: ["Riset desain", "Buat wireframe", "Presentasikan mockup"],
-      prioritas: "Rendah",
-      deadline: "2023-10-25T12:00",
-      status: "Terlambat",
-      progres: 50,
-      lampiran: null,
-      catatan: "",
-    },
-  ]);
-
+  const [tugas, setTugas] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("Semua Tugas");
   const [showModal, setShowModal] = useState(false);
   const [selectedTugas, setSelectedTugas] = useState(null);
   const [progresInput, setProgresInput] = useState("");
   const [catatanInput, setCatatanInput] = useState("");
-  const [fileInput, setFileInput] = useState(null);
 
-  // Filter tugas berdasarkan status
-  const filteredTugas = filter === "Semua Tugas" ? tugas : tugas.filter(t => t.status === filter);
-
-  // Fungsi untuk cek deadline dan update status otomatis jika terlambat
-  const checkDeadline = () => {
-    const now = new Date();
-    const updatedTugas = tugas.map(t => {
-      const deadlineDate = new Date(t.deadline);
-      if (now > deadlineDate && t.status !== "Selesai" && t.status !== "Dikirim") {
-        return { ...t, status: "Terlambat" };
-      }
-      return t;
-    });
-    setTugas(updatedTugas);
-  };
-
-  // Panggil checkDeadline saat komponen mount (simulasi)
-  React.useEffect(() => {
-    checkDeadline();
+  useEffect(() => {
+    fetchTugas();
   }, []);
 
-  const openModal = (tugas) => {
-    setSelectedTugas(tugas);
-    setProgresInput(tugas.progres || "");
-    setCatatanInput(tugas.catatan || "");
-    setFileInput(null);
+  const fetchTugas = async () => {
+    try {
+      const response = await tugasService.getAll();
+      // Filter hanya tugas untuk user yang login
+      const userTugas = response.data.filter(t => t.karyawan_id);
+      setTugas(userTugas);
+    } catch (error) {
+      console.error('Error fetching tugas:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Filter tugas berdasarkan status
+  const filteredTugas = filter === "Semua Tugas" ? tugas : tugas.filter(t => {
+    if (filter === "Sedang Dikerjakan") return t.status === "Progres";
+    return t.status === filter;
+  });
+
+  const openModal = (tugasItem) => {
+    setSelectedTugas(tugasItem);
+    setProgresInput(tugasItem.progres || 0);
+    setCatatanInput(tugasItem.catatan_karyawan || "");
     setShowModal(true);
   };
 
@@ -85,31 +48,20 @@ const Tugas = () => {
     setSelectedTugas(null);
     setProgresInput("");
     setCatatanInput("");
-    setFileInput(null);
   };
 
-  const handleUpdateProgres = () => {
-    // Simulasi update progres (di sini Anda bisa menambahkan logika API ke Laravel)
-    const updatedTugas = tugas.map(t =>
-      t.id === selectedTugas.id
-        ? { ...t, progres: parseInt(progresInput), catatan: catatanInput, lampiran: fileInput ? fileInput.name : t.lampiran }
-        : t
-    );
-    setTugas(updatedTugas);
-    alert("Progres berhasil diperbarui!");
-    closeModal();
-  };
-
-  const handleKirimTugas = () => {
-    // Kirim tugas: Ubah status ke "Dikirim" (Menunggu Review)
-    const updatedTugas = tugas.map(t =>
-      t.id === selectedTugas.id
-        ? { ...t, status: "Dikirim", progres: 100 }
-        : t
-    );
-    setTugas(updatedTugas);
-    alert("Tugas berhasil dikirim ke mentor!");
-    closeModal();
+  const handleUpdateProgres = async () => {
+    try {
+      await tugasService.updateProgress(selectedTugas.tugas_id, {
+        progres: parseInt(progresInput),
+        catatan_karyawan: catatanInput
+      });
+      alert("Progres berhasil diperbarui!");
+      fetchTugas();
+      closeModal();
+    } catch (error) {
+      alert(error.response?.data?.message || "Gagal memperbarui progres");
+    }
   };
 
   // Fungsi untuk warna prioritas
@@ -126,9 +78,10 @@ const Tugas = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case "Selesai": return "text-green-600 bg-green-100";
-      case "Terlambat": return "text-red-600 bg-red-100";
-      case "Dikirim": return "text-blue-600 bg-blue-100";
-      default: return "text-blue-600 bg-blue-100";
+      case "Progres": return "text-blue-600 bg-blue-100";
+      case "Belum": return "text-yellow-600 bg-yellow-100";
+      case "Revisi": return "text-red-600 bg-red-100";
+      default: return "text-gray-600 bg-gray-100";
     }
   };
 
@@ -149,28 +102,33 @@ const Tugas = () => {
             className="border rounded-xl px-3 py-2 shadow-sm text-slate-800"
           >
             <option value="Semua Tugas">Semua Tugas</option>
+            <option value="Belum">Belum Dikerjakan</option>
             <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
             <option value="Selesai">Selesai</option>
-            <option value="Terlambat">Terlambat</option>
-            <option value="Dikirim">Dikirim</option>
+            <option value="Revisi">Perlu Revisi</option>
           </select>
         </div>
 
         {/* Daftar Tugas */}
         <div className="space-y-4">
-          {filteredTugas.length === 0 ? (
+          {loading ? (
+            <div className="flex justify-center items-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F80FF]"></div>
+              <span className="ml-3 text-slate-600">Memuat tugas...</span>
+            </div>
+          ) : filteredTugas.length === 0 ? (
             <p className="text-slate-600">Tidak ada tugas yang sesuai dengan filter.</p>
           ) : (
             filteredTugas.map((t) => (
               <div
-                key={t.id}
+                key={t.tugas_id}
                 className="bg-white rounded-3xl p-6 shadow-lg cursor-pointer hover:shadow-xl transition"
                 onClick={() => openModal(t)}
               >
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <h2 className="text-xl font-semibold text-slate-800 mb-2">{t.judul}</h2>
-                    <p className="text-slate-600 mb-2">{t.deskripsi}</p>
+                    <h2 className="text-xl font-semibold text-slate-800 mb-2">{t.judul_tugas}</h2>
+                    <p className="text-slate-600 mb-2">{t.deskripsi_tugas}</p>
                     <div className="flex justify-between items-center text-sm text-slate-500 mb-2">
                       <span>Deadline: {new Date(t.deadline).toLocaleString()}</span>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPrioritasColor(t.prioritas)}`}>
@@ -181,12 +139,12 @@ const Tugas = () => {
                       </span>
                     </div>
                     <div className="text-sm text-slate-500 mb-2">
-                      <span>Progres: {t.progres}%</span>
+                      <span>Progres: {t.progres || 0}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className="bg-blue-500 h-2 rounded-full"
-                        style={{ width: `${t.progres}%` }}
+                        style={{ width: `${t.progres || 0}%` }}
                       ></div>
                     </div>
                   </div>
@@ -208,19 +166,26 @@ const Tugas = () => {
               </button>
             </div>
             <div className="space-y-4 text-slate-700">
-              <p><strong>Deskripsi:</strong> {selectedTugas.deskripsi}</p>
+              <p><strong>Deskripsi:</strong> {selectedTugas.deskripsi_tugas}</p>
               <p><strong>Instruksi Kerja:</strong></p>
               <ul className="list-disc list-inside ml-4">
-                {selectedTugas.instruksi.map((step, index) => (
-                  <li key={index}>{step}</li>
-                ))}
+                {selectedTugas.instruksi && selectedTugas.instruksi.length > 0 ? (
+                  selectedTugas.instruksi.map((step, index) => (
+                    <li key={index}>{step}</li>
+                  ))
+                ) : (
+                  <li>Tidak ada instruksi khusus</li>
+                )}
               </ul>
               <p><strong>Prioritas:</strong> <span className={getPrioritasColor(selectedTugas.prioritas)}>{selectedTugas.prioritas}</span></p>
               <p><strong>Deadline:</strong> {new Date(selectedTugas.deadline).toLocaleString()}</p>
               <p><strong>Status:</strong> <span className={getStatusColor(selectedTugas.status)}>{selectedTugas.status}</span></p>
-              <p><strong>Progres Saat Ini:</strong> {selectedTugas.progres}%</p>
-              {selectedTugas.lampiran && (
-                <p><strong>Lampiran:</strong> <a href={selectedTugas.lampiran} className="text-[#4F80FF] hover:underline">Lihat Lampiran</a></p>
+              <p><strong>Progres Saat Ini:</strong> {selectedTugas.progres || 0}%</p>
+              {selectedTugas.catatan_mentor && (
+                <p><strong>Review Mentor:</strong> {selectedTugas.catatan_mentor}</p>
+              )}
+              {selectedTugas.skor && (
+                <p><strong>Skor:</strong> {selectedTugas.skor}/100</p>
               )}
               {/* Form Update Progres */}
               <div className="border-t pt-4">
@@ -241,15 +206,6 @@ const Tugas = () => {
                   className="w-full border rounded-xl p-3 text-slate-800 shadow-sm"
                   rows={3}
                 ></textarea>
-                <label className="block text-sm font-medium text-slate-700 mb-1 mt-4">Unggah File (Opsional)</label>
-                <div className="flex items-center gap-2">
-                  <Upload size={20} className="text-slate-500" />
-                  <input
-                    type="file"
-                    onChange={(e) => setFileInput(e.target.files[0])}
-                    className="w-full outline-none text-slate-800"
-                  />
-                </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end space-x-4">
@@ -265,15 +221,6 @@ const Tugas = () => {
               >
                 Update Progres
               </button>
-              {selectedTugas.progres === 100 && selectedTugas.status !== "Dikirim" && (
-                <button
-                  onClick={handleKirimTugas}
-                  className="px-4 py-2 bg-green-500 text-white rounded-xl hover:bg-green-600 transition flex items-center gap-2"
-                >
-                  <Send size={20} />
-                  Kirim Tugas
-                </button>
-              )}
             </div>
           </div>
         </div>
