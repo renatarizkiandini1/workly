@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Tugas;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -22,13 +23,11 @@ class DashboardController extends Controller
     
     private function mentorDashboard($mentor)
     {
-        // Total tugas yang dibuat mentor
         $totalTugas = Tugas::where('mentor_id', $mentor->user_id)->count();
         $sedangDikerjakan = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Progres')->count();
         $selesai = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Selesai')->count();
         $belum = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Belum')->count();
         
-        // Data performa karyawan
         $karyawan = User::where('role', 'Karyawan')
             ->withCount([
                 'tugasKaryawan as total_tugas',
@@ -50,6 +49,12 @@ class DashboardController extends Controller
                 ];
             });
         
+        $tugasTerbaru = Tugas::where('mentor_id', $mentor->user_id)
+            ->with('karyawan')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+        
         return response()->json([
             'status' => true,
             'data' => [
@@ -59,33 +64,54 @@ class DashboardController extends Controller
                     'selesai' => $selesai,
                     'belum' => $belum
                 ],
-                'performaKaryawan' => $karyawan
+                'performaKaryawan' => $karyawan,
+                'tugasTerbaru' => $tugasTerbaru
             ]
         ]);
     }
     
     private function karyawanDashboard($karyawan)
     {
-        // Tugas untuk karyawan ini
         $tugasAktif = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Progres')->count();
         $tugasSelesai = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Selesai')->count();
         $tugasBelum = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Belum')->count();
+        $totalTugas = $tugasAktif + $tugasSelesai + $tugasBelum;
         
-        // Tugas terbaru
         $tugasTerbaru = Tugas::where('karyawan_id', $karyawan->user_id)
             ->with('mentor')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
         
-        // Data grafik (dummy untuk sekarang)
-        $dataGrafik = [
-            ['bulan' => 'Jan', 'penyelesaian' => 85],
-            ['bulan' => 'Feb', 'penyelesaian' => 90],
-            ['bulan' => 'Mar', 'penyelesaian' => 75],
-            ['bulan' => 'Apr', 'penyelesaian' => 95],
-            ['bulan' => 'May', 'penyelesaian' => 80]
-        ];
+        $rataRataSkor = Tugas::where('karyawan_id', $karyawan->user_id)
+            ->whereNotNull('skor')
+            ->avg('skor');
+        
+        $dataGrafik = Tugas::where('karyawan_id', $karyawan->user_id)
+            ->where('status', 'Selesai')
+            ->whereNotNull('tanggal_submit')
+            ->select(
+                DB::raw('MONTH(tanggal_submit) as bulan'),
+                DB::raw('COUNT(*) as jumlah')
+            )
+            ->groupBy('bulan')
+            ->orderBy('bulan')
+            ->get()
+            ->map(function($item) {
+                $namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                return [
+                    'bulan' => $namaBulan[$item->bulan - 1],
+                    'penyelesaian' => $item->jumlah
+                ];
+            });
+        
+        if ($dataGrafik->isEmpty()) {
+            $dataGrafik = collect([
+                ['bulan' => 'Jan', 'penyelesaian' => 0],
+                ['bulan' => 'Feb', 'penyelesaian' => 0],
+                ['bulan' => 'Mar', 'penyelesaian' => 0],
+            ]);
+        }
         
         return response()->json([
             'status' => true,
@@ -93,7 +119,9 @@ class DashboardController extends Controller
                 'overview' => [
                     'tugasAktif' => $tugasAktif,
                     'tugasSelesai' => $tugasSelesai,
-                    'tugasBelum' => $tugasBelum
+                    'tugasBelum' => $tugasBelum,
+                    'totalTugas' => $totalTugas,
+                    'rataRataSkor' => round($rataRataSkor ?? 0, 1)
                 ],
                 'tugasTerbaru' => $tugasTerbaru,
                 'dataGrafik' => $dataGrafik

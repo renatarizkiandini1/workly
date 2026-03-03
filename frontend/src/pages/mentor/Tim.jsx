@@ -114,6 +114,23 @@ const Tim = () => {
     alert("Komentar berhasil disimpan.");
   };
 
+  const handleEdit = (karyawan) => {
+    // Navigate to edit page or open edit modal
+    navigate(`/edit-karyawan/${karyawan.id}`);
+  };
+
+  const handleDelete = async (karyawan) => {
+    if (window.confirm(`Apakah Anda yakin ingin menghapus karyawan ${karyawan.nama}?`)) {
+      try {
+        await karyawanService.delete(karyawan.id);
+        alert('Karyawan berhasil dihapus!');
+        fetchKaryawan(); // Refresh data
+      } catch (error) {
+        alert(error.response?.data?.message || 'Gagal menghapus karyawan');
+      }
+    }
+  };
+
   // Refresh data when component mounts or when returning from add page
   useEffect(() => {
     const handleFocus = () => {
@@ -269,12 +286,26 @@ const Tim = () => {
                     <td className="px-6 py-4 text-center">{k.jumlahTugasSelesai}</td>
                     <td className="px-6 py-4 text-center">{k.persentaseTepatWaktu}%</td>
                     <td className="px-6 py-4 text-center">
-                      <button
-                        onClick={() => openModal(k)}
-                        className="px-4 py-2 bg-[#4F80FF] text-white rounded-xl hover:bg-blue-600 transition"
-                      >
-                        Detail
-                      </button>
+                      <div className="flex gap-2 justify-center">
+                        <button
+                          onClick={() => openModal(k)}
+                          className="px-3 py-1 bg-[#4F80FF] text-white rounded-lg hover:bg-blue-600 transition text-sm"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          onClick={() => handleEdit(k)}
+                          className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(k)}
+                          className="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm"
+                        >
+                          Hapus
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

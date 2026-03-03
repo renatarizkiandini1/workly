@@ -1,0 +1,175 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║   🎉 SELAMAT DATANG DI WORKLY! 🎉                           ║
+║                                                              ║
+║   Sistem Monitoring dan Visualisasi Aktivitas Tugas         ║
+║   Karyawan Berbasis Web                                      ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+📖 MULAI DARI MANA?
+═══════════════════════════════════════════════════════════════
+
+👉 BARU PERTAMA KALI?
+   Buka file: QUICK_START.md
+   (Panduan 5 menit untuk setup dan jalankan aplikasi)
+
+👉 BUTUH PANDUAN LENGKAP?
+   Buka file: SETUP_LENGKAP.md
+   (Panduan step-by-step dengan troubleshooting)
+
+👉 INGIN LIHAT SEMUA DOKUMENTASI?
+   Buka file: INDEX.md
+   (Index lengkap semua dokumentasi)
+
+═══════════════════════════════════════════════════════════════
+
+🚀 QUICK START (5 LANGKAH)
+═══════════════════════════════════════════════════════════════
+
+1. Start XAMPP (Apache + MySQL)
+2. Double-click: SETUP_DATABASE.bat
+3. Double-click: RUN_BACKEND.bat
+4. Double-click: RUN_FRONTEND.bat
+5. Buka browser: http://localhost:5173
+
+LOGIN:
+- Mentor: mentor@test.com / Ren1234
+- Karyawan: budi@test.com / Bud1234
+
+═══════════════════════════════════════════════════════════════
+
+📚 DOKUMENTASI TERSEDIA
+═══════════════════════════════════════════════════════════════
+
+✅ QUICK_START.md           - Panduan cepat 5 menit
+✅ SETUP_LENGKAP.md         - Panduan lengkap + troubleshooting
+✅ README.md                - Dokumentasi utama project
+✅ API_DOCUMENTATION.md     - Dokumentasi API lengkap
+✅ RINGKASAN_PERBAIKAN.md   - Daftar perbaikan & fitur
+✅ INDEX.md                 - Index semua dokumentasi
+
+═══════════════════════════════════════════════════════════════
+
+🛠️ TOOLS & SCRIPTS
+═══════════════════════════════════════════════════════════════
+
+✅ SETUP_DATABASE.bat       - Setup database otomatis
+✅ RUN_BACKEND.bat          - Jalankan backend Laravel
+✅ RUN_FRONTEND.bat         - Jalankan frontend React
+✅ CEK_SISTEM.bat           - Cek status sistem
+
+═══════════════════════════════════════════════════════════════
+
+🎯 FITUR UTAMA
+═══════════════════════════════════════════════════════════════
+
+✅ Dashboard Mentor dengan visualisasi data
+✅ Dashboard Karyawan dengan statistik personal
+✅ Manajemen Tugas (CRUD)
+✅ Manajemen Karyawan (CRUD)
+✅ Update Progress Tugas
+✅ Review & Scoring Tugas
+✅ Profile Management
+✅ Change Password
+✅ Data Visualization (Charts)
+✅ Real-time Data
+
+═══════════════════════════════════════════════════════════════
+
+🔐 AKUN LOGIN DEFAULT
+═══════════════════════════════════════════════════════════════
+
+MENTOR (Full Access):
+  Email: mentor@test.com
+  Password: Ren1234
+
+KARYAWAN 1 (IT Department):
+  Email: budi@test.com
+  Password: Bud1234
+
+KARYAWAN 2 (Finance):
+  Email: siti@test.com
+  Password: password
+
+KARYAWAN 3 (Design):
+  Email: agus@test.com
+  Password: password
+
+═══════════════════════════════════════════════════════════════
+
+📊 DATA DUMMY
+═══════════════════════════════════════════════════════════════
+
+✅ 1 Mentor
+✅ 3 Karyawan
+✅ 8 Tugas (berbagai status)
+✅ 15 Aktivitas tugas
+✅ Data realistis untuk demo
+
+═══════════════════════════════════════════════════════════════
+
+🆘 TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+❌ MySQL tidak connect?
+   → Start MySQL di XAMPP Control Panel
+
+❌ Port sudah digunakan?
+   → Lihat SETUP_LENGKAP.md bagian Troubleshooting
+
+❌ Login gagal?
+   → Pastikan database sudah di-setup dengan SETUP_DATABASE.bat
+
+❌ Masih error?
+   → Buka SETUP_LENGKAP.md untuk panduan lengkap
+
+═══════════════════════════════════════════════════════════════
+
+💡 TIPS
+═══════════════════════════════════════════════════════════════
+
+1. Pastikan XAMPP MySQL sudah running (lampu hijau)
+2. Jangan tutup window backend dan frontend saat aplikasi berjalan
+3. Gunakan browser modern (Chrome, Firefox, Edge)
+4. Clear cache browser jika ada masalah
+5. Baca dokumentasi jika ada error
+
+═══════════════════════════════════════════════════════════════
+
+🎓 TECH STACK
+═══════════════════════════════════════════════════════════════
+
+Backend:  Laravel 11 + MySQL + Sanctum
+Frontend: React.js 19 + Vite + Tailwind CSS
+Charts:   Recharts
+Icons:    Lucide React
+
+═══════════════════════════════════════════════════════════════
+
+📞 SUPPORT
+═══════════════════════════════════════════════════════════════
+
+Jika ada masalah:
+1. Baca SETUP_LENGKAP.md (bagian Troubleshooting)
+2. Cek log error di monitoring-karyawan/storage/logs/laravel.log
+3. Buka Developer Console (F12) di browser
+4. Hubungi developer
+
+═══════════════════════════════════════════════════════════════
+
+🎉 SELAMAT MENGGUNAKAN WORKLY!
+═══════════════════════════════════════════════════════════════
+
+Sistem sudah siap digunakan dengan:
+✅ Database lengkap dengan data dummy
+✅ Backend API yang aman dan tervalidasi
+✅ Frontend yang responsif dan interaktif
+✅ Dokumentasi lengkap
+✅ Automation scripts untuk kemudahan
+
+Mulai dengan membuka: QUICK_START.md
+
+Happy Coding! 🚀
+
+═══════════════════════════════════════════════════════════════

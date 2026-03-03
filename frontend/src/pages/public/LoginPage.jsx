@@ -125,7 +125,8 @@ const LoginPage = () => {
             </form>
 
             <p className="mt-4 text-sm text-gray-600 text-center">
-              Demo: mentor@test.com / 12345
+              Demo Mentor: mentor@test.com / Ren1234<br/>
+              Demo Karyawan: budi@test.com / Bud1234
             </p>
           </div>
         </div>

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('deskripsi_tugas');
             $table->date('tanggal_mulai');
             $table->date('tanggal_selesai');
-            $table->enum('status', ['Belum', 'Progres', 'Selesai'])->default('Belum');
+            $table->enum('status', ['Belum', 'Progres', 'Selesai', 'Revisi'])->default('Belum');
             $table->text('parameter_monitoring')->nullable();
             $table->timestamps();
         });
