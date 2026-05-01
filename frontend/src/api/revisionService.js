@@ -1,4 +1,13 @@
-// Tambahan ke src/api/services.js
+import api from './axios';
+
+// Input validation utility
+const validateId = (id) => {
+  const numId = parseInt(id, 10);
+  if (isNaN(numId) || numId <= 0) {
+    throw new Error('Invalid ID parameter');
+  }
+  return numId;
+};
 
 export const revisionService = {
   // Mentor mengirim revisi

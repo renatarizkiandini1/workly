@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CheckCircle, XCircle, X } from 'lucide-react';
 
 export default function Modal({ show, onClose, type, message }) {
   useEffect(() => {
@@ -12,28 +13,31 @@ export default function Modal({ show, onClose, type, message }) {
 
   if (!show) return null;
 
-  const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+  const isSuccess = type === 'success';
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-      <div className={`${bgColor} text-white px-6 py-4 rounded-lg shadow-lg max-w-md w-full mx-4`}>
-        <div className="flex items-center justify-between">
+    <div className="fixed inset-0 flex items-start justify-center z-[9999] pt-6 px-4 bg-black/30 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-gradient-to-br from-[#4F80FF] to-[#7B5EA7] text-white px-5 py-4 rounded-2xl shadow-2xl w-full max-w-sm animate-slideUp">
+        <div className={`h-1 w-full rounded-full mb-4 ${isSuccess ? 'bg-green-400/70' : 'bg-red-400/70'}`} />
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            {type === 'success' ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            )}
-            <p className="font-medium">{message}</p>
+            <div className={`w-9 h-9 flex items-center justify-center rounded-xl ${isSuccess ? 'bg-green-400/25' : 'bg-red-400/25'}`}>
+              {isSuccess ? (
+                <CheckCircle size={18} className="text-green-300" />
+              ) : (
+                <XCircle size={18} className="text-red-300" />
+              )}
+            </div>
+            <div>
+              <p className="text-[10px] text-white/50 uppercase tracking-[0.15em] font-semibold">
+                {isSuccess ? 'Berhasil' : 'Gagal'}
+              </p>
+              <p className="text-sm font-medium text-white leading-snug">{message}</p>
+            </div>
           </div>
-          <button onClick={onClose} className="ml-4 hover:opacity-80">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 flex-shrink-0">
+            <X size={14} className="text-white/70" />
           </button>
         </div>
       </div>

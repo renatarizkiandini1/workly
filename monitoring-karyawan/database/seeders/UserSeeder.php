@@ -10,52 +10,30 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Mentor
         User::create([
             'username' => 'Renata',
-            'password' => Hash::make('Ren1234'),
+            'password' => Hash::make('Renata21'),
             'nama' => 'Renata Rizki Andini',
             'role' => 'Mentor',
-            'email' => 'mentor@test.com',
-            'jabatan' => 'Senior Mentor',
-            'alamat' => 'Jakarta Pusat',
-            'telepon' => '+62 815-6789-0123',
-            'departemen' => 'Management'
-        ]);
-
-        User::create([
-            'username' => 'Budi',
-            'password' => Hash::make('Bud1234'),
-            'nama' => 'Budi Santoso',
-            'role' => 'Karyawan',
-            'email' => 'budi@test.com',
-            'jabatan' => 'Analis Data',
-            'alamat' => 'Jakarta Selatan',
+            'email' => 'renata@workly.com',
+            'jabatan' => 'Senior Software Manager',
+            'alamat' => 'Jl. Soekarni Hatta No. 45, Malang',
             'telepon' => '+62 812-3456-7890',
-            'departemen' => 'IT'
+            'departemen' => 'Software'
         ]);
 
+        // Karyawan
         User::create([
-            'username' => 'siti_aminah',
-            'password' => Hash::make('password'),
-            'nama' => 'Siti Aminah',
+            'username' => 'Halim',
+            'password' => Hash::make('Workly@1'),
+            'nama' => 'Halim Alfajar',
             'role' => 'Karyawan',
-            'email' => 'siti@test.com',
-            'jabatan' => 'Akuntan',
-            'alamat' => 'Bandung',
-            'telepon' => '+62 811-2345-6789',
-            'departemen' => 'Keuangan'
-        ]);
-
-        User::create([
-            'username' => 'agus_wijaya',
-            'password' => Hash::make('password'),
-            'nama' => 'Agus Wijaya',
-            'role' => 'Karyawan',
-            'email' => 'agus@test.com',
-            'jabatan' => 'Desainer UI/UX',
-            'alamat' => 'Surabaya',
+            'email' => 'halimfajar@workly.com',
+            'jabatan' => 'Software Developer',
+            'alamat' => 'Jl. Gatot Subroto No. 12, Malang',
             'telepon' => '+62 813-4567-8901',
-            'departemen' => 'Design'
+            'departemen' => 'IT'
         ]);
     }
 }

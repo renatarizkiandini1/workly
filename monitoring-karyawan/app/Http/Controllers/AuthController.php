@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -25,6 +26,15 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // Delete old tokens for this user
+        $user->tokens()->delete();
+
+        // Handle remember token
+        if ($request->remember) {
+            $user->setRememberToken(Str::random(60));
+            $user->save();
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -35,7 +45,9 @@ class AuthController extends Controller
                 'user_id' => $user->user_id,
                 'nama' => $user->nama,
                 'email' => $user->email,
-                'role' => $user->role
+                'role' => $user->role,
+                'jabatan' => $user->jabatan,
+                'departemen' => $user->departemen
             ]
         ]);
     }

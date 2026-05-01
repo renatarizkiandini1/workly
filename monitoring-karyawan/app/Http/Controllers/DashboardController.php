@@ -13,21 +13,21 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        
+
         if ($user->role === 'Mentor') {
             return $this->mentorDashboard($user);
         } else {
             return $this->karyawanDashboard($user);
         }
     }
-    
+
     private function mentorDashboard($mentor)
     {
         $totalTugas = Tugas::where('mentor_id', $mentor->user_id)->count();
         $sedangDikerjakan = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Progres')->count();
         $selesai = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Selesai')->count();
-        $belum = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Belum')->count();
-        
+        $belum = Tugas::where('mentor_id', $mentor->user_id)->where('status', 'Menunggu Diterima')->count();
+
         $karyawan = User::where('role', 'Karyawan')
             ->withCount([
                 'tugasKaryawan as total_tugas',
@@ -48,13 +48,13 @@ class DashboardController extends Controller
                     'Progres' => $progresPersen
                 ];
             });
-        
+
         $tugasTerbaru = Tugas::where('mentor_id', $mentor->user_id)
             ->with('karyawan')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
-        
+
         return response()->json([
             'status' => true,
             'data' => [
@@ -69,24 +69,32 @@ class DashboardController extends Controller
             ]
         ]);
     }
-    
+
     private function karyawanDashboard($karyawan)
     {
-        $tugasAktif = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Progres')->count();
-        $tugasSelesai = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Selesai')->count();
-        $tugasBelum = Tugas::where('karyawan_id', $karyawan->user_id)->where('status', 'Belum')->count();
-        $totalTugas = $tugasAktif + $tugasSelesai + $tugasBelum;
-        
+        $tugasAktif = Tugas::where('karyawan_id', $karyawan->user_id)
+            ->whereIn('status', ['Progres', 'Menunggu Review', 'Menunggu Diterima', 'Terlambat'])
+            ->count();
+        $tugasSelesai = Tugas::where('karyawan_id', $karyawan->user_id)
+            ->where('status', 'Selesai')
+            ->count();
+        $tugasBelum = Tugas::where('karyawan_id', $karyawan->user_id)
+            ->whereIn('status', ['Menunggu Diterima', 'Revisi'])
+            ->count();
+        $totalTugas = Tugas::where('karyawan_id', $karyawan->user_id)->count();
+
+        // Tugas Terbaru: hanya yang belum dikerjakan atau baru ditugaskan
         $tugasTerbaru = Tugas::where('karyawan_id', $karyawan->user_id)
             ->with('mentor')
+            ->whereIn('status', ['Menunggu Diterima', 'Progres', 'Revisi', 'Terlambat', 'Menunggu Klarifikasi', 'Klarifikasi Dijawab'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
-        
+
         $rataRataSkor = Tugas::where('karyawan_id', $karyawan->user_id)
             ->whereNotNull('skor')
             ->avg('skor');
-        
+
         $dataGrafik = Tugas::where('karyawan_id', $karyawan->user_id)
             ->where('status', 'Selesai')
             ->whereNotNull('tanggal_submit')
@@ -104,7 +112,7 @@ class DashboardController extends Controller
                     'penyelesaian' => $item->jumlah
                 ];
             });
-        
+
         if ($dataGrafik->isEmpty()) {
             $dataGrafik = collect([
                 ['bulan' => 'Jan', 'penyelesaian' => 0],
@@ -112,7 +120,7 @@ class DashboardController extends Controller
                 ['bulan' => 'Mar', 'penyelesaian' => 0],
             ]);
         }
-        
+
         return response()->json([
             'status' => true,
             'data' => [

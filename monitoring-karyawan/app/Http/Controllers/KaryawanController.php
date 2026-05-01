@@ -33,6 +33,7 @@ class KaryawanController extends Controller
                     $query->where('status', 'Belum');
                 }
             ])
+            ->with(['mentorYangMenambahkan:user_id,nama'])
             ->orderBy('nama')
             ->get();
         
@@ -73,7 +74,8 @@ class KaryawanController extends Controller
             'jabatan' => $request->jabatan,
             'alamat' => $request->alamat,
             'telepon' => $request->telepon,
-            'departemen' => $request->departemen
+            'departemen' => $request->departemen,
+            'mentor_id' => $request->user()->user_id
         ]);
 
         return response()->json([

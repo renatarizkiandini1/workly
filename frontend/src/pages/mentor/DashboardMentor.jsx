@@ -1,23 +1,16 @@
-// DashboardMentor.jsx (Halaman Dashboard Mentor dengan Grafik dan Progress Bar)
 import React, { useState, useEffect } from "react";
 import MentorSidebar from "../../components/sidebar/MentorSidebar";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from "recharts";
-import { dashboardService } from "../../api/services";
-import { Users, CheckCircle, Clock, AlertTriangle, TrendingUp } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { dashboardService, laporanService } from "../../api/services";
+import { Users, CheckCircle, Clock, AlertTriangle, TrendingUp, Download, Loader2 } from "lucide-react";
 
 const DashboardMentor = () => {
-  const [data, setData] = useState([]);
-  const [summary, setSummary] = useState({
-    totalTugas: 0,
-    sedangDikerjakan: 0,
-    selesai: 0,
-    belum: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [data, setData]       = useState([]);
+  const [summary, setSummary] = useState({ totalTugas: 0, sedangDikerjakan: 0, selesai: 0, belum: 0 });
+  const [loading, setLoading]         = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
+  useEffect(() => { fetchDashboardData(); }, []);
 
   const fetchDashboardData = async () => {
     try {
@@ -31,189 +24,159 @@ const DashboardMentor = () => {
     }
   };
 
+  const handleDownloadLaporan = async () => {
+    try {
+      setDownloading(true);
+      const response = await laporanService.download();
+      const url  = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Laporan_Tugas_${new Date().toISOString().split('T')[0]}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading laporan:', error);
+      alert('Gagal mengunduh laporan. Silakan coba lagi.');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const statCards = [
+    { label: "Total Tugas",        value: summary.totalTugas,        icon: Users,         cardBg: "bg-gradient-to-br from-[#4F80FF] to-[#6B6EFF]", shadow: "shadow-blue-200" },
+    { label: "Sedang Dikerjakan",  value: summary.sedangDikerjakan,  icon: Clock,         cardBg: "bg-gradient-to-br from-amber-400 to-orange-400",  shadow: "shadow-amber-200" },
+    { label: "Selesai",            value: summary.selesai,           icon: CheckCircle,   cardBg: "bg-gradient-to-br from-emerald-500 to-teal-500",  shadow: "shadow-emerald-200" },
+    { label: "Belum Dikerjakan",   value: summary.belum,             icon: AlertTriangle, cardBg: "bg-gradient-to-br from-rose-500 to-pink-500",     shadow: "shadow-rose-200" },
+  ];
+
+  const pieData = [
+    { name: 'Selesai', value: summary.selesai,           color: '#10b981' },
+    { name: 'Progres', value: summary.sedangDikerjakan,  color: '#f59e0b' },
+    { name: 'Belum',   value: summary.belum,             color: '#f43f5e' },
+  ];
+
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar */}
+    <div className="flex min-h-screen bg-[#F0F4F8]" style={{ fontFamily: "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" }}>
+      <style>
+        {`
+          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        `}
+      </style>
+
       <MentorSidebar />
 
-      {/* Konten */}
-      <main className="flex-1 bg-[#F5FAFC] py-10 px-6 lg:px-16">
-        <h1 className="text-3xl font-bold text-slate-800 mb-8">Dashboard Mentor</h1>
+      <main className="flex-1 py-8 px-6 lg:px-10 overflow-auto">
+        <div className="flex items-end justify-between mb-7">
+          <div>
+            <p className="text-[10px] text-slate-400 uppercase tracking-[0.18em] font-bold mb-0.5">Overview</p>
+            <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Dashboard Mentor</h1>
+          </div>
+          <button onClick={handleDownloadLaporan} disabled={downloading} className="flex items-center gap-2 bg-gradient-to-r from-[#4F80FF] to-[#7B5EA7] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-blue-200 hover:shadow-blue-300 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+            {downloading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+            {downloading ? 'Mengunduh...' : 'Download Laporan'}
+          </button>
+        </div>
 
-        {/* Ringkasan Performa Tim */}
         {loading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F80FF]"></div>
-            <span className="ml-3 text-slate-600">Memuat data dashboard...</span>
+          <div className="flex items-center gap-3 py-16 justify-center">
+            <Loader2 className="animate-spin text-[#4F80FF]" size={22} />
+            <span className="text-sm text-slate-500 font-medium">Memuat data dashboard...</span>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-3xl p-6 shadow-xl text-white transform hover:scale-105 transition-all duration-300">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold opacity-90">Total Tugas</h3>
-                    <p className="text-3xl font-bold">{summary.totalTugas}</p>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              {statCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div key={card.label} className={`${card.cardBg} rounded-2xl px-5 py-5 shadow-lg ${card.shadow} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                    <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/20 mb-4">
+                      <Icon size={18} className="text-white" />
+                    </div>
+                    <p className="text-3xl font-extrabold text-white tracking-tight">{card.value}</p>
+                    <p className="text-sm font-semibold text-white/80 mt-1">{card.label}</p>
                   </div>
-                  <Users size={40} className="opacity-80" />
-                </div>
-              </div>
-              <div className="bg-gradient-to-br from-yellow-500 to-orange-500 rounded-3xl p-6 shadow-xl text-white transform hover:scale-105 transition-all duration-300">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold opacity-90">Sedang Dikerjakan</h3>
-                    <p className="text-3xl font-bold">{summary.sedangDikerjakan}</p>
-                  </div>
-                  <Clock size={40} className="opacity-80" />
-                </div>
-              </div>
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-3xl p-6 shadow-xl text-white transform hover:scale-105 transition-all duration-300">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold opacity-90">Selesai</h3>
-                    <p className="text-3xl font-bold">{summary.selesai}</p>
-                  </div>
-                  <CheckCircle size={40} className="opacity-80" />
-                </div>
-              </div>
-              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-3xl p-6 shadow-xl text-white transform hover:scale-105 transition-all duration-300">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold opacity-90">Belum Dikerjakan</h3>
-                    <p className="text-3xl font-bold">{summary.belum}</p>
-                  </div>
-                  <AlertTriangle size={40} className="opacity-80" />
-                </div>
-              </div>
+                );
+              })}
             </div>
 
-            {/* Grid Layout untuk Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-              {/* Grafik Performa Karyawan */}
-              <div className="bg-white rounded-3xl shadow-xl p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <TrendingUp className="text-blue-500" size={28} />
-                  <h2 className="text-2xl font-bold text-slate-800">Performa Karyawan</h2>
-                </div>
-                <p className="text-slate-600 mb-6">
-                  Grafik persentase penyelesaian tugas setiap karyawan.
-                </p>
-                {data.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={350}>
-                    <BarChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                      <XAxis 
-                        dataKey="name" 
-                        tick={{ fontSize: 12, fill: '#64748b' }} 
-                        axisLine={{ stroke: '#e2e8f0' }}
-                        tickLine={{ stroke: '#e2e8f0' }}
-                      />
-                      <YAxis 
-                        tick={{ fontSize: 12, fill: '#64748b' }} 
-                        axisLine={{ stroke: '#e2e8f0' }}
-                        tickLine={{ stroke: '#e2e8f0' }}
-                        grid={{ stroke: '#f1f5f9' }}
-                      />
-                      <Tooltip 
-                        contentStyle={{
-                          backgroundColor: '#1e293b',
-                          border: 'none',
-                          borderRadius: '12px',
-                          color: 'white',
-                          boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
-                        }}
-                      />
-                      <Legend />
-                      <Bar 
-                        dataKey="Selesai" 
-                        fill="url(#gradientSelesai)" 
-                        radius={[8, 8, 0, 0]} 
-                        name="Tugas Selesai"
-                      />
-                      <Bar 
-                        dataKey="Progres" 
-                        fill="url(#gradientProgres)" 
-                        radius={[8, 8, 0, 0]} 
-                        name="Tugas Progres"
-                      />
-                      <defs>
-                        <linearGradient id="gradientSelesai" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#10b981" />
-                          <stop offset="100%" stopColor="#059669" />
-                        </linearGradient>
-                        <linearGradient id="gradientProgres" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#d97706" />
-                        </linearGradient>
-                      </defs>
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-12">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                      <TrendingUp className="text-gray-400" size={32} />
-                    </div>
-                    <p className="text-slate-600">Belum ada data performa karyawan</p>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+                  <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#4F80FF] to-[#7B5EA7]">
+                    <TrendingUp size={14} className="text-white" />
                   </div>
-                )}
+                  <div>
+                    <p className="text-[9px] text-slate-400 uppercase tracking-[0.15em] font-bold">Grafik</p>
+                    <p className="text-sm font-bold text-slate-800 leading-none">Performa Karyawan</p>
+                  </div>
+                </div>
+                <div className="px-4 py-5">
+                  {data.length > 0 ? (
+                    <ResponsiveContainer width="100%" height={260}>
+                      <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }} barCategoryGap="35%">
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                        <Tooltip contentStyle={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', color: '#334155', fontSize: '12px', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }} cursor={{ fill: '#f8faff' }}/>
+                        <Legend wrapperStyle={{ fontSize: '11px', color: '#94a3b8' }} />
+                        <Bar dataKey="Selesai" fill="#10b981" radius={[6,6,0,0]} name="Tugas Selesai" />
+                        <Bar dataKey="Progres" fill="#f59e0b" radius={[6,6,0,0]} name="Tugas Progres" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3">
+                      <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100">
+                        <TrendingUp size={18} className="text-slate-300" />
+                      </div>
+                      <p className="text-sm text-slate-400 font-medium">Belum ada data performa</p>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Pie Chart Status Tugas */}
-              <div className="bg-white rounded-3xl shadow-xl p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-7 h-7 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
-                  <h2 className="text-2xl font-bold text-slate-800">Distribusi Status Tugas</h2>
-                </div>
-                <p className="text-slate-600 mb-6">
-                  Persentase distribusi status semua tugas.
-                </p>
-                {summary.totalTugas > 0 ? (
-                  <ResponsiveContainer width="100%" height={350}>
-                    <PieChart>
-                      <Pie
-                        data={[
-                          { name: 'Selesai', value: summary.selesai, color: '#10b981' },
-                          { name: 'Progres', value: summary.sedangDikerjakan, color: '#f59e0b' },
-                          { name: 'Belum', value: summary.belum, color: '#ef4444' }
-                        ]}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={120}
-                        paddingAngle={5}
-                        dataKey="value"
-                      >
-                        {[
-                          { name: 'Selesai', value: summary.selesai, color: '#10b981' },
-                          { name: 'Progres', value: summary.sedangDikerjakan, color: '#f59e0b' },
-                          { name: 'Belum', value: summary.belum, color: '#ef4444' }
-                        ].map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        contentStyle={{
-                          backgroundColor: '#1e293b',
-                          border: 'none',
-                          borderRadius: '12px',
-                          color: 'white'
-                        }}
-                      />
-                      <Legend 
-                        verticalAlign="bottom" 
-                        height={36}
-                        iconType="circle"
-                        wrapperStyle={{ paddingTop: '20px' }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-12">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                      <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
-                    </div>
-                    <p className="text-slate-600">Belum ada data tugas</p>
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+                  <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600">
+                    <div className="w-3.5 h-3.5 rounded-full bg-white/80" />
                   </div>
-                )}
+                  <div>
+                    <p className="text-[9px] text-slate-400 uppercase tracking-[0.15em] font-bold">Distribusi</p>
+                    <p className="text-sm font-bold text-slate-800 leading-none">Status Tugas</p>
+                  </div>
+                </div>
+                <div className="px-4 py-5">
+                  {summary.totalTugas > 0 ? (
+                    <>
+                      <ResponsiveContainer width="100%" height={220}>
+                        <PieChart>
+                          <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={4} dataKey="value">
+                            {pieData.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Tooltip contentStyle={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', color: '#334155', fontSize: '12px', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="flex justify-center gap-5 mt-2">
+                        {pieData.map((item) => (
+                          <div key={item.name} className="flex items-center gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full" style={{ background: item.color }} />
+                            <span className="text-xs text-slate-500 font-medium">{item.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3">
+                      <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100">
+                        <div className="w-5 h-5 rounded-full bg-slate-200" />
+                      </div>
+                      <p className="text-sm text-slate-400 font-medium">Belum ada data tugas</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </>

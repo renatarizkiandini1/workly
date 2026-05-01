@@ -27,6 +27,7 @@ class User extends Authenticatable
         'alamat',
         'telepon',
         'departemen',
+        'mentor_id',
     ];
 
     protected $hidden = [
@@ -37,12 +38,15 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
 
     // --- RELASI ---
+
+    public function mentorYangMenambahkan() {
+        return $this->belongsTo(User::class, 'mentor_id', 'user_id');
+    }
 
     public function tugas() {
         return $this->hasMany(Tugas::class, 'mentor_id', 'user_id');
@@ -55,4 +59,4 @@ class User extends Authenticatable
     public function aktivitas() {
         return $this->hasMany(Aktivitas::class, 'karyawan_id', 'user_id');
     }
-}   
+}
